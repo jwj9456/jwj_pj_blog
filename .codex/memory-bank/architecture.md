@@ -60,7 +60,7 @@
 ├── public/                   # 아이콘, 플레이스홀더, 샘플 게시글 이미지
 ├── scripts/
 │   ├── 001_schema.sql        # 데이터베이스 스키마 및 RLS
-│   └── 002_seed.sql          # 샘플 게시글 6개 (발행 5개, 임시 저장 1개)
+│   └── 002_seed.sql          # 샘플 게시글 7개 (발행 6개, 임시 저장 1개)
 ├── proxy.ts                  # 요청별 세션 갱신 및 관리자 접근 제어
 ├── package.json
 ├── pnpm-lock.yaml
