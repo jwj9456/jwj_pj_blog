@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { Search, X } from 'lucide-react'
 import { buildPostsHref, type PostQuery } from '@/lib/posts/filter'
+import { withBasePath } from '@/lib/assets'
 import { cn } from '@/lib/utils'
 
 type Facet = { name: string; count: number }
@@ -25,7 +26,14 @@ export function PostsToolbar({
 
   const navigate = (next: Partial<PostQuery>) =>
     startTransition(() => {
-      router.replace(buildPostsHref({ ...latest.current, ...next, page: 1 }), { scroll: false })
+      const href = buildPostsHref({ ...latest.current, ...next, page: 1 })
+      if (process.env.NEXT_PUBLIC_BLOG_PAGES === '1') {
+        // Keep the exported /posts/ pathname and update only its query string.
+        const url = new URL(withBasePath(href), window.location.origin)
+        window.history.replaceState(null, '', window.location.pathname + url.search)
+        return
+      }
+      router.replace(href, { scroll: false })
     })
 
   useEffect(() => {

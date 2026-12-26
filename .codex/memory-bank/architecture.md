@@ -152,9 +152,28 @@ corepack pnpm start
 
 로컬 미리보기에서는 실제 Supabase 환경변수가 없어 node_modules/local-preview.cjs의 임시 읽기 전용 API를 통해 SQL 샘플 게시글을 제공한다. 해당 스크립트는 Git에서 제외되는 로컬 도구다. 관리자 인증과 쓰기 작업에는 실제 DB 연결이 필요하다.
 
+## GitHub Pages 배포
+
+`deploy` 브랜치에 푸시하면 [deploy-pages.yml](../../.github/workflows/deploy-pages.yml)이 공개 블로그를 빌드하고 `out/` 아티팩트를 GitHub Pages에 배포한다.
+
+1. 저장소의 **Settings → Pages → Build and deployment → Source**에서 **GitHub Actions**를 선택한다.
+2. 저장소에 `github-pages` 환경의 배포 브랜치 제한이 설정되어 있다면 **Settings → Environments → github-pages**에서 `deploy`를 허용한다.
+3. 변경 사항을 `deploy` 브랜치에 커밋하고 원격 저장소에 푸시한다. **Actions → Deploy blog to GitHub Pages**에서 결과를 확인한다.
+
+`corepack pnpm build:pages`는 정적 배포용 `*.pages.tsx` 라우트를 선택한다. 홈, 전체 글 목록, 발행 글 상세 및 404 화면을 생성하며, 목록의 검색·정렬·필터·페이지네이션은 브라우저에서 처리한다. 관리자 화면과 로그인에는 Next.js 서버가 필요하다. GitHub Pages의 기본 주소는 `https://jwj9456.github.io/jwj_pj_blog/`이며 워크플로가 Pages 설정에서 기본 경로를 읽는다.
+
+빌드 기본 데이터는 `scripts/002_seed.sql`의 발행 글이다. Supabase에서 발행 글을 배포하려면 **Settings → Secrets and variables → Actions → Variables**에 `NEXT_PUBLIC_SUPABASE_URL`과 `NEXT_PUBLIC_SUPABASE_ANON_KEY`를 모두 등록한다. 워크플로는 공개 키로 `published` 상태의 게시글을 빌드 시점에 조회한다. DB 변경 사항을 반영하려면 워크플로를 다시 실행한다. 과거 슬러그 리다이렉트는 Next.js 서버 모드에서 처리한다.
+
+로컬에서 프로젝트 하위 경로까지 재현하려면 PowerShell에서 다음 명령을 실행한다.
+
+```powershell
+$env:PAGES_BASE_PATH = '/jwj_pj_blog'
+$env:PAGES_SITE_URL = 'https://jwj9456.github.io/jwj_pj_blog/'
+corepack pnpm build:pages
+```
+
 ## 유지보수
 
 - Next.js 변경 작업 전 설치된 버전의 node_modules/next/dist/docs/에서 관련 문서를 확인한다.
 - 공개 조회, 관리자 권한 검사, 발행본과 작업본 분리, 슬러그 리다이렉트 로직의 관계를 고려한다.
 - 폴더 구조와 라우트, 데이터 모델, 환경 설정이 바뀌면 이 문서를 실제 코드에 맞게 갱신한다.
-

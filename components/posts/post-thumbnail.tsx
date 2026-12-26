@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { withBasePath } from '@/lib/assets'
 import { cn } from '@/lib/utils'
 
 export function PostThumbnail({
@@ -25,7 +26,7 @@ export function PostThumbnail({
         // External thumbnails can come from any host, so a plain img avoids remotePatterns config.
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={src}
+          src={withBasePath(src)}
           alt={alt}
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"

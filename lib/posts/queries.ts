@@ -45,15 +45,3 @@ export const getPublishedPostBySlug = cache(async (slug: string): Promise<SlugLo
     .maybeSingle()
   return target && target.slug !== slug ? { redirectTo: target.slug } : null
 })
-
-export function collectCategories(posts: PostSummary[]) {
-  const counts = new Map<string, number>()
-  for (const p of posts) if (p.category) counts.set(p.category, (counts.get(p.category) ?? 0) + 1)
-  return [...counts.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count)
-}
-
-export function collectTags(posts: PostSummary[]) {
-  const counts = new Map<string, number>()
-  for (const p of posts) for (const t of p.tags) counts.set(t, (counts.get(t) ?? 0) + 1)
-  return [...counts.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count)
-}

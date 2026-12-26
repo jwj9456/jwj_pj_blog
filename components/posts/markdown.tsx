@@ -1,5 +1,6 @@
 import ReactMarkdown, { type Components, defaultUrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { withBasePath } from '@/lib/assets'
 
 const components: Components = {
   a: ({ href, children, node: _node, ...props }) => {
@@ -22,7 +23,7 @@ const components: Components = {
 export function Markdown({ content }: { content: string }) {
   return (
     <div className="prose-interface">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components} urlTransform={defaultUrlTransform}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components} urlTransform={(url) => withBasePath(defaultUrlTransform(url))}>
         {content}
       </ReactMarkdown>
     </div>

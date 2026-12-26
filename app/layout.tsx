@@ -3,7 +3,10 @@ import type { Metadata, Viewport } from 'next'
 import { IBM_Plex_Mono, IBM_Plex_Sans_KR } from 'next/font/google'
 import { Toaster } from '@/components/ui/sonner'
 import { SITE_NAME, SITE_DESCRIPTION } from '@/lib/site'
+import { withBasePath } from '@/lib/assets'
 import './globals.css'
+
+const pagesSiteUrl = process.env.PAGES_SITE_URL
 
 const plexKr = IBM_Plex_Sans_KR({
   weight: ['400', '500', '700'],
@@ -20,6 +23,7 @@ const plexMono = IBM_Plex_Mono({
 })
 
 export const metadata: Metadata = {
+  metadataBase: pagesSiteUrl ? new URL('/', pagesSiteUrl) : undefined,
   title: {
     default: `${SITE_NAME} — 인터페이스 설계 노트`,
     template: `%s — ${SITE_NAME}`,
@@ -28,11 +32,11 @@ export const metadata: Metadata = {
   generator: 'v0.app',
   icons: {
     icon: [
-      { url: '/icon-light-32x32.png', media: '(prefers-color-scheme: light)' },
-      { url: '/icon-dark-32x32.png', media: '(prefers-color-scheme: dark)' },
-      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: withBasePath('/icon-light-32x32.png'), media: '(prefers-color-scheme: light)' },
+      { url: withBasePath('/icon-dark-32x32.png'), media: '(prefers-color-scheme: dark)' },
+      { url: withBasePath('/icon.svg'), type: 'image/svg+xml' },
     ],
-    apple: '/apple-icon.png',
+    apple: withBasePath('/apple-icon.png'),
   },
 }
 
@@ -51,7 +55,7 @@ export default function RootLayout({
       <body className="min-h-svh antialiased">
         {children}
         <Toaster position="bottom-right" />
-        {process.env.NODE_ENV === 'production' && <Analytics />}
+        {process.env.NODE_ENV === 'production' && process.env.NEXT_PUBLIC_BLOG_PAGES !== '1' && <Analytics />}
       </body>
     </html>
   )

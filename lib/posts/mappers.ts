@@ -45,3 +45,7 @@ export function toDraft(r: Row): PostDraft {
     updatedAt: r.updated_at as string,
   }
 }
+
+export function toPostSummary({ content: _content, ...summary }: Post): PostSummary {
+  return summary
+}

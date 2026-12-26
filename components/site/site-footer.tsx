@@ -9,7 +9,9 @@ export function SiteFooter() {
         </p>
         <nav aria-label="하단 메뉴" className="flex gap-6 font-mono text-xs tracking-[0.15em] text-muted-foreground">
           <Link href="/posts" className="hover:text-foreground">ARCHIVE</Link>
-          <Link href="/admin/posts" className="hover:text-foreground">ADMIN</Link>
+          {process.env.NEXT_PUBLIC_BLOG_PAGES !== '1' && (
+            <Link href="/admin/posts" className="hover:text-foreground">ADMIN</Link>
+          )}
         </nav>
       </div>
     </footer>
