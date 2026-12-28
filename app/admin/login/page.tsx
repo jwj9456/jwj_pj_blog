@@ -4,14 +4,14 @@ import { redirect } from 'next/navigation'
 import { AdminAuthForm } from '@/components/admin/admin-auth-form'
 import { getAdminContext } from '@/lib/posts/admin'
 import { SITE_NAME } from '@/lib/site'
-import { hasAnyAdmin } from '../auth-actions'
+import { needsAdminSetup } from '../auth-actions'
 
 export const metadata: Metadata = { title: '관리자 로그인', robots: { index: false } }
 export const dynamic = 'force-dynamic'
 
 export default async function AdminLoginPage() {
   if (await getAdminContext()) redirect('/admin/posts')
-  const setup = !(await hasAnyAdmin())
+  const setup = await needsAdminSetup()
 
   return (
     <main className="grid-backdrop flex min-h-svh items-center justify-center px-5 py-16">

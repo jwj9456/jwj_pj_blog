@@ -65,6 +65,8 @@
 ├── package.json
 ├── pnpm-lock.yaml
 ├── pnpm-workspace.yaml
+├── vercel.json               # Next.js 서버 배포 설정
+├── .env.example              # 환경 변수 이름과 로컬 초기화 옵션
 ├── next.config.mjs
 ├── tsconfig.json             # TypeScript 설정, @/* 경로 별칭
 ├── postcss.config.mjs
@@ -131,13 +133,13 @@ scripts/001_schema.sql이 스키마, 인덱스, 관리자 확인 함수 및 Row 
 
 ## 개발 환경
 
-정상 Supabase 연결을 위해 루트 .env.local 또는 실행 환경에 다음 변수가 필요하다.
+Supabase 연결에 사용할 환경 변수는 다음과 같다. 로컬 개발에서는 `.env.example`을 참고해 루트의 `.env.local`을 설정한다.
 
 | 환경 변수 | 용도 |
 | --- | --- |
 | NEXT_PUBLIC_SUPABASE_URL | Supabase 프로젝트 URL |
 | NEXT_PUBLIC_SUPABASE_ANON_KEY | 공개 클라이언트 키 |
-| SUPABASE_SERVICE_ROLE_KEY | 최초 관리자 초기화 등 서버 전용 작업 |
+| SUPABASE_SERVICE_ROLE_KEY | 로컬 개발에서 최초 관리자 계정을 생성할 때 쓰는 서버 전용 키 |
 
 서비스 역할 키는 서버에서만 사용하며 실제 키를 문서나 Git에 기록하지 않는다. DB 초기화에는 001_schema.sql을 적용하고 테스트 데이터가 필요한 경우 002_seed.sql을 사용한다.
 
@@ -152,9 +154,27 @@ corepack pnpm start
 
 로컬 미리보기에서는 실제 Supabase 환경변수가 없어 node_modules/local-preview.cjs의 임시 읽기 전용 API를 통해 SQL 샘플 게시글을 제공한다. 해당 스크립트는 Git에서 제외되는 로컬 도구다. 관리자 인증과 쓰기 작업에는 실제 DB 연결이 필요하다.
 
+## Vercel 배포
+
+`vercel` 브랜치는 Vercel Git 연동을 통해 Next.js 서버로 배포한다. `vercel.json`은 Next.js 프레임워크, pnpm 잠금 파일을 사용하는 설치 명령, 필수 환경 변수를 검증하는 서버 빌드 명령을 지정한다. Node.js 24.x와 pnpm 12.3.4는 `package.json`에 지정한다.
+
+1. 신규 Supabase 프로젝트라면 SQL Editor에서 `scripts/001_schema.sql`을 적용한다. 샘플 게시글이 필요한 새 테스트 DB에서는 `scripts/002_seed.sql`을 적용할 수 있다.
+2. 관리자 계정이 없다면 Supabase 대시보드의 **Authentication → Users**에서 이메일과 비밀번호로 사용자를 만들고 이메일을 확인 처리한다. 사용자 UID를 사용해 SQL Editor에서 아래 예시처럼 관리자 레코드를 추가한다. 기존 `public.admins`에 등록된 계정은 그대로 로그인할 수 있다.
+3. 현재 변경 사항을 커밋하고 원격 저장소에 `vercel` 브랜치를 푸시한다. Vercel의 **Add New → Project**에서 `jwj9456/jwj_pj_blog`를 가져온다. 프로젝트 루트는 저장소 루트이며, 프레임워크는 **Next.js**다. 빌드와 설치 명령은 `vercel.json`을 따른다.
+4. Vercel 프로젝트 **Settings → Environment Variables**에서 Production에 `NEXT_PUBLIC_SUPABASE_URL`과 `NEXT_PUBLIC_SUPABASE_ANON_KEY`를 지정한다. 후자에는 Supabase의 publishable 또는 anon 키를 넣는다. Preview 배포를 사용하는 경우 Preview 환경에도 해당 환경의 두 값을 등록한다.
+5. Vercel 프로젝트 **Settings → Environments → Production → Branch Tracking**을 `vercel`로 설정한다. 이후 `vercel` 브랜치 푸시로 운영 배포가 시작된다. 첫 배포에 다른 브랜치가 선택된 경우 `vercel` 브랜치의 커밋으로 새 배포를 만든다. 변경한 환경 변수는 새 배포에 반영된다.
+6. 배포 URL에서 홈, `/posts`, `/admin/login`을 확인한다. 관리자 로그인 후 `/admin/posts`에서 글을 관리한다.
+
+```sql
+insert into public.admins (user_id, display_name)
+values ('<Supabase 사용자 UID>', '관리자 이름')
+on conflict (user_id) do nothing;
+```
+
+최초 관리자 등록 화면과 서버 액션은 `SUPABASE_SERVICE_ROLE_KEY`가 설정된 로컬 개발 모드에서만 활성화된다. Vercel Production과 Preview에는 관리자 등록을 위한 서비스 역할 키가 필요하지 않다. 이 설정은 Vercel의 Git 연동을 사용한다.
+
 ## 유지보수
 
 - Next.js 변경 작업 전 설치된 버전의 node_modules/next/dist/docs/에서 관련 문서를 확인한다.
 - 공개 조회, 관리자 권한 검사, 발행본과 작업본 분리, 슬러그 리다이렉트 로직의 관계를 고려한다.
 - 폴더 구조와 라우트, 데이터 모델, 환경 설정이 바뀌면 이 문서를 실제 코드에 맞게 갱신한다.
-

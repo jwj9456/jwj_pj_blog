@@ -37,15 +37,25 @@ export async function adminSignIn(_: AuthFormState, formData: FormData): Promise
   redirect('/admin/posts')
 }
 
-export async function hasAnyAdmin(): Promise<boolean> {
+async function hasAnyAdmin(): Promise<boolean> {
   const service = createServiceClient()
   const { count, error } = await service.from('admins').select('user_id', { count: 'exact', head: true })
   if (error) throw new Error('관리자 정보를 확인하지 못했습니다.')
   return (count ?? 0) > 0
 }
 
-/** Creates the very first admin. Closed as soon as one admin exists. */
+function canBootstrapAdmin(): boolean {
+  return process.env.NODE_ENV === 'development' && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY)
+}
+
+export async function needsAdminSetup(): Promise<boolean> {
+  return canBootstrapAdmin() && !(await hasAnyAdmin())
+}
+
+/** Creates the first admin in local development. */
 export async function createFirstAdmin(_: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  if (!canBootstrapAdmin()) return { error: '관리자 계정은 Supabase에서 등록해 주세요.' }
+
   const displayName = String(formData.get('displayName') ?? '').trim().slice(0, 40)
   const email = String(formData.get('email') ?? '').trim().slice(0, 254)
   const password = String(formData.get('password') ?? '').slice(0, 128)
